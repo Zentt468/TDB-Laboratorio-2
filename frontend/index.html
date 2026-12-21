@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alojamientos Turísticos - Grupo 4</title>
+    <!-- Leaflet: librería de mapas (se carga desde un CDN) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<header>
+    <h1>🏖️ Alojamientos V Región</h1>
+    <nav>
+        <button class="pestana activa" data-vista="vista-buscar">Buscar</button>
+        <button class="pestana solo-sesion" data-vista="vista-reservas">Reservas</button>
+        <button class="pestana solo-anfitrion" data-vista="vista-anfitrion">Mis alojamientos</button>
+        <button class="pestana solo-anfitrion" data-vista="vista-presion">Presión turística</button>
+        <button class="pestana sin-sesion" data-vista="vista-login">Ingresar</button>
+    </nav>
+    <div id="info-usuario" class="solo-sesion">
+        <span id="nombre-usuario"></span>
+        <button id="btn-salir" class="secundario">Salir</button>
+    </div>
+</header>
+
+<div id="mensaje" class="oculto"></div>
+
+<main>
+    <!-- ==================== BUSCAR ==================== -->
+    <section id="vista-buscar" class="vista">
+        <div class="columna-izquierda">
+            <h2>Buscar alojamiento</h2>
+            <p class="ayuda">Haz clic en el mapa para elegir el punto de búsqueda.</p>
+            <form id="form-buscar">
+                <div class="fila">
+                    <label>Latitud <input type="number" step="any" id="b-lat" value="-33.0245" required></label>
+                    <label>Longitud <input type="number" step="any" id="b-lon" value="-71.5518" required></label>
+                </div>
+                <label>Radio (metros) <input type="number" id="b-radio" value="2000" min="100" max="50000" required></label>
+                <div class="fila">
+                    <label>Llegada <input type="date" id="b-inicio" required></label>
+                    <label>Salida <input type="date" id="b-fin" required></label>
+                </div>
+                <div class="fila">
+                    <label>Huéspedes <input type="number" id="b-huespedes" value="2" min="1"></label>
+                    <label>Tipo
+                        <select id="b-tipo">
+                            <option value="">Todos</option>
+                            <option value="DEPARTAMENTO">Departamento</option>
+                            <option value="CABANA">Cabaña</option>
+                            <option value="CASA">Casa</option>
+                        </select>
+                    </label>
+                </div>
+                <button type="submit">Buscar</button>
+            </form>
+
+            <div class="capas">
+                <label><input type="checkbox" id="capa-poi" checked> Puntos de interés</label>
+                <label><input type="checkbox" id="capa-barrios"> Barrios</label>
+                <label><input type="checkbox" id="capa-zonas" checked> Zonas restringidas</label>
+            </div>
+
+            <h3 id="titulo-resultados"></h3>
+            <div id="resultados"></div>
+        </div>
+        <div class="columna-derecha">
+            <div id="mapa-buscar" class="mapa"></div>
+            <div id="detalle" class="tarjeta oculto"></div>
+        </div>
+    </section>
+
+    <!-- ==================== RESERVAS ==================== -->
+    <section id="vista-reservas" class="vista oculto">
+        <h2 id="titulo-reservas">Reservas</h2>
+        <div id="tabla-reservas"></div>
+    </section>
+
+    <!-- ==================== ANFITRIÓN ==================== -->
+    <section id="vista-anfitrion" class="vista oculto">
+        <div class="columna-izquierda">
+            <h2>Publicar alojamiento</h2>
+            <p class="ayuda">Haz clic en el mapa para ubicar el alojamiento. Las zonas rojas tienen restricción municipal.</p>
+            <form id="form-publicar">
+                <label>Título <input type="text" id="p-titulo" required></label>
+                <label>Descripción <textarea id="p-descripcion" rows="2"></textarea></label>
+                <label>Dirección <input type="text" id="p-direccion"></label>
+                <div class="fila">
+                    <label>Tipo
+                        <select id="p-tipo">
+                            <option value="DEPARTAMENTO">Departamento</option>
+                            <option value="CABANA">Cabaña</option>
+                            <option value="CASA">Casa</option>
+                        </select>
+                    </label>
+                    <label>Capacidad <input type="number" id="p-capacidad" value="4" min="1" required></label>
+                </div>
+                <div class="fila">
+                    <label>Dormitorios <input type="number" id="p-dormitorios" value="2" min="0"></label>
+                    <label>Baños <input type="number" id="p-banos" value="1" min="0"></label>
+                </div>
+                <div class="fila">
+                    <label>Latitud <input type="number" step="any" id="p-lat" required></label>
+                    <label>Longitud <input type="number" step="any" id="p-lon" required></label>
+                </div>
+                <label>Precio por noche (CLP) <input type="number" id="p-precio" min="1" required></label>
+                <div id="precio-sugerido" class="ayuda"></div>
+                <div class="fila">
+                    <button type="button" id="btn-sugerir" class="secundario">Sugerir precio</button>
+                    <button type="submit">Publicar</button>
+                </div>
+            </form>
+
+            <h2>Agregar tarifa de temporada</h2>
+            <form id="form-tarifa">
+                <label>Alojamiento <select id="t-alojamiento"></select></label>
+                <label>Nombre <input type="text" id="t-nombre" value="Verano" required></label>
+                <div class="fila">
+                    <label>Desde <input type="date" id="t-inicio" required></label>
+                    <label>Hasta <input type="date" id="t-fin" required></label>
+                </div>
+                <label>Precio por noche <input type="number" id="t-precio" min="1" required></label>
+                <button type="submit">Guardar tarifa</button>
+            </form>
+        </div>
+        <div class="columna-derecha">
+            <div id="mapa-publicar" class="mapa mapa-chico"></div>
+            <h2>Mis alojamientos</h2>
+            <div id="mis-alojamientos"></div>
+        </div>
+    </section>
+
+    <!-- ==================== PRESIÓN TURÍSTICA ==================== -->
+    <section id="vista-presion" class="vista oculto">
+        <div class="columna-izquierda">
+            <h2>Presión turística por barrio</h2>
+            <p class="ayuda">Datos de la vista materializada <code>mv_presion_turistica_barrio</code>.</p>
+            <label>Mes <select id="pr-mes"></select></label>
+            <div id="tabla-presion"></div>
+            <div id="panel-admin" class="solo-admin">
+                <h3>Administración</h3>
+                <button id="btn-refrescar" class="secundario">Refrescar vista materializada</button>
+                <button id="btn-distancias" class="secundario">Recalcular distancias a POI</button>
+                <button id="btn-completar" class="secundario">Completar reservas terminadas</button>
+            </div>
+        </div>
+        <div class="columna-derecha">
+            <div id="mapa-presion" class="mapa"></div>
+            <div class="leyenda">
+                Ocupación:
+                <span style="background:#ffffcc">0%</span>
+                <span style="background:#fed976">&gt;2%</span>
+                <span style="background:#fd8d3c">&gt;5%</span>
+                <span style="background:#e31a1c">&gt;10%</span>
+                <span style="background:#800026;color:white">&gt;20%</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== LOGIN / REGISTRO ==================== -->
+    <section id="vista-login" class="vista oculto">
+        <div class="dos-columnas">
+            <form id="form-login" class="tarjeta">
+                <h2>Iniciar sesión</h2>
+                <label>Email <input type="email" id="l-email" required></label>
+                <label>Contraseña <input type="password" id="l-password" required></label>
+                <button type="submit">Ingresar</button>
+                <p class="ayuda">Usuarios de prueba (contraseña <b>clave123</b>):<br>
+                    ana@alojamientos.cl (huésped)<br>
+                    carolina@alojamientos.cl (anfitriona)<br>
+                    admin@alojamientos.cl (administrador)</p>
+            </form>
+            <form id="form-registro" class="tarjeta">
+                <h2>Crear cuenta</h2>
+                <label>Nombre <input type="text" id="r-nombre" required></label>
+                <label>Email <input type="email" id="r-email" required></label>
+                <label>Contraseña <input type="password" id="r-password" minlength="6" required></label>
+                <label>Teléfono <input type="text" id="r-telefono"></label>
+                <label>Quiero
+                    <select id="r-rol">
+                        <option value="HUESPED">Reservar alojamientos (huésped)</option>
+                        <option value="ANFITRION">Publicar alojamientos (anfitrión)</option>
+                    </select>
+                </label>
+                <button type="submit">Registrarme</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
