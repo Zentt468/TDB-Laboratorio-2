@@ -17,9 +17,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-/**
- * Reglas de negocio de los alojamientos: validaciones y permisos (dueño o administrador).
- */
+
 @Service
 public class AlojamientoServicio {
 
@@ -29,7 +27,7 @@ public class AlojamientoServicio {
     @Autowired
     private AlojamientoRepositorio alojamientoRepositorio;
 
-    /** Búsqueda por punto, radio y fechas (tarea PostGIS con ST_DWithin). */
+    
     public Map<String, Object> buscar(double lat, double lon, int radio, String inicioTexto, String finTexto,
                                       int huespedes, String tipo) throws SQLException {
         Validar.coordenadas(lat, lon);
@@ -59,7 +57,7 @@ public class AlojamientoServicio {
         return alojamientoRepositorio.listarActivos();
     }
 
-    /** Ficha completa: datos + distancias a puntos de interés + tarifas + fechas ocupadas. */
+    
     public Optional<Map<String, Object>> buscarPorId(int id) throws SQLException {
         Map<String, Object> alojamiento = alojamientoRepositorio.buscarPorId(id);
         if (alojamiento == null) {
@@ -81,7 +79,7 @@ public class AlojamientoServicio {
         return alojamientoRepositorio.listarPorAnfitrion(usuario.getId());
     }
 
-    /** Al insertar, los triggers validan la zonificación, asignan el barrio y calculan las distancias. */
+    
     public Map<String, Object> crear(UsuarioToken usuario, AlojamientoEntity alojamiento) throws SQLException {
         validarDatos(alojamiento);
         int id = alojamientoRepositorio.crear(usuario.getId(), alojamiento);
@@ -132,18 +130,14 @@ public class AlojamientoServicio {
         return alojamientoRepositorio.agregarBloqueo(id, inicio, fin, motivo);
     }
 
-    /** Ejecuta el procedimiento almacenado sp_calcular_distancias_poi para un alojamiento. */
+    
     public List<Map<String, Object>> recalcularDistancias(UsuarioToken usuario, int id) throws SQLException {
         verificarDueno(usuario, id);
         alojamientoRepositorio.recalcularDistancias(id);
         return alojamientoRepositorio.distanciasPuntosInteres(id);
     }
 
-    /**
-     * Precio sugerido. Se puede pedir de dos formas:
-     *  - alojamientoId                       (usa los datos de ese alojamiento)
-     *  - tipo + capacidad + lat + lon        (para un alojamiento que aún no se publica)
-     */
+
     public Map<String, Object> precioSugerido(Integer alojamientoId, String tipo, Integer capacidad,
                                               Double lat, Double lon) throws SQLException {
         int excluirId = 0;
@@ -177,15 +171,14 @@ public class AlojamientoServicio {
         return resultado;
     }
 
-    // ---------------- métodos privados ----------------
-
+   
     private void verificarQueExiste(int id) throws SQLException {
         if (alojamientoRepositorio.obtenerAnfitrionId(id) == -1) {
             throw new NoSuchElementException("El alojamiento no existe");
         }
     }
 
-    /** Solo el anfitrión dueño (o un ADMIN) puede modificar el alojamiento. */
+   
     private void verificarDueno(UsuarioToken usuario, int id) throws SQLException {
         int anfitrionId = alojamientoRepositorio.obtenerAnfitrionId(id);
         if (anfitrionId == -1) {
@@ -196,7 +189,7 @@ public class AlojamientoServicio {
         }
     }
 
-    /** Valida los datos de crear/actualizar y completa los valores por defecto. */
+    
     private void validarDatos(AlojamientoEntity a) {
         a.setTitulo(Validar.texto(a.getTitulo(), "titulo"));
         a.setDescripcion(Validar.textoOpcional(a.getDescripcion()));

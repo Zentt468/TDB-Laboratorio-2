@@ -15,17 +15,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Errores que ocurren ANTES de entrar al método del controlador, por lo que su try/catch no los ve:
- *  - @PreAuthorize rechazó la petición (401 sin sesión / 403 sin permiso)
- *  - el JSON del cuerpo está mal escrito, falta un parámetro o tiene un tipo incorrecto
- *  - la ruta no existe
- * Los errores de cada endpoint (validaciones, triggers, etc.) se manejan en el propio controlador.
- */
+
 @RestControllerAdvice
 public class ManejadorErrores {
 
-    /** @PreAuthorize rechazó la petición: 401 si no inició sesión, 403 si su rol no tiene permiso. */
+    
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<?> sinPermiso(AccessDeniedException e) {
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
@@ -51,7 +45,7 @@ public class ManejadorErrores {
         return respuesta(400, "El valor de '" + e.getName() + "' no tiene el formato correcto");
     }
 
-    // Cualquier otro error (ruta inexistente, método no permitido, error inesperado)
+    
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> otroError(Exception e) {
         if (e instanceof ErrorResponse) {

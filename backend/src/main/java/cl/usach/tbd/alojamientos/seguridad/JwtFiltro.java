@@ -13,13 +13,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * MIDDLEWARE DE AUTENTICACIÓN. Se ejecuta una vez antes de cada petición:
- *  - Si trae "Authorization: Bearer <token>" válido, registra al usuario en Spring Security
- *    con el permiso "ROLE_<rol>" (ej. ROLE_ANFITRION). Eso es lo que revisa @PreAuthorize.
- *  - Si el token es inválido o expiró, responde 401 de inmediato.
- *  - Si no trae token, sigue como anónimo (las rutas públicas funcionan, las protegidas darán 401).
- */
+
 public class JwtFiltro extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;

@@ -15,9 +15,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * Acceso a las tablas reserva, pago y resena.
- */
+
 @Repository
 public class ReservaRepositorio {
 
@@ -35,10 +33,7 @@ public class ReservaRepositorio {
             + "JOIN alojamiento a ON a.id = r.alojamiento_id "
             + "JOIN usuario u ON u.id = r.huesped_id ";
 
-    /**
-     * Crea una reserva PENDIENTE. El trigger trg_validar_reserva revisa que no haya choque de fechas,
-     * que se respete la capacidad y calcula el monto_total.
-     */
+   
     public Map<String, Object> crear(int alojamientoId, int huespedId, Date inicio, Date fin, int cantidad) throws SQLException {
         String sql = "INSERT INTO reserva (alojamiento_id, huesped_id, fecha_inicio, fecha_fin, cantidad_huespedes) "
                 + "VALUES (?, ?, ?, ?, ?) RETURNING id";
@@ -110,10 +105,7 @@ public class ReservaRepositorio {
         }
     }
 
-    /**
-     * Registra el pago y confirma la reserva en UNA SOLA TRANSACCIÓN:
-     * si algo falla, no queda ni el pago ni el cambio de estado (rollback).
-     */
+  
     public Map<String, Object> pagar(int reservaId, String metodo) throws SQLException {
         Connection con = dataSource.getConnection();
         try {
@@ -147,10 +139,10 @@ public class ReservaRepositorio {
             confirmar.setInt(1, reservaId);
             confirmar.executeUpdate();
 
-            con.commit();               // fin de la transacción: se guardan ambos cambios
+            con.commit();               
             return pago;
         } catch (SQLException | RuntimeException e) {
-            con.rollback();             // se deshace todo
+            con.rollback();             
             throw e;
         } finally {
             con.setAutoCommit(true);
@@ -158,7 +150,6 @@ public class ReservaRepositorio {
         }
     }
 
-    /** El trigger trg_validar_resena revisa que la estadía esté pagada y terminada. */
     public Map<String, Object> crearResena(int reservaId, int calificacion, String comentario) throws SQLException {
         String sql = "INSERT INTO resena (reserva_id, calificacion, comentario) VALUES (?, ?, ?) "
                 + "RETURNING id, reserva_id, calificacion, comentario, fecha";

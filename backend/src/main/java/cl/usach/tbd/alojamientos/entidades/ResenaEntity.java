@@ -1,9 +1,5 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Reseña de una estadía. Tabla: resena.
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
 public class ResenaEntity {
 
     private Integer id;

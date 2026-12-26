@@ -1,9 +1,6 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Datos para pagar una reserva. Tabla: pago.
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
+
 public class PagoEntity {
 
     private Integer id;

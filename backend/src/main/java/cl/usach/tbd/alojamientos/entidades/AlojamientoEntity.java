@@ -1,10 +1,5 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Datos de un alojamiento para publicarlo o editarlo. Tabla: alojamiento.
- * La ubicación llega como lat/lon y en la base se guarda como POINT (ST_MakePoint).
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
 public class AlojamientoEntity {
 
     private Integer id;

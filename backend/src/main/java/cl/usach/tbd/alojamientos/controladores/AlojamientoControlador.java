@@ -34,7 +34,7 @@ public class AlojamientoControlador {
     @Autowired
     private AlojamientoServicio alojamientoServicio;
 
-    // Obtener todos los alojamientos activos (GeoJSON) - pública
+    // Obtener todos los alojamientos activos
     @GetMapping
     public ResponseEntity<?> getAlojamientos() {
         try {
@@ -45,7 +45,7 @@ public class AlojamientoControlador {
         }
     }
 
-    // Buscar por punto del mapa + radio + fechas, ordenado por distancia (ST_DWithin) - pública
+    // Buscar por punto del mapa + radio + fechas, ordenado por distancia 
     @GetMapping("/buscar")
     public ResponseEntity<?> buscarAlojamientos(@RequestParam Double lat,
                                                 @RequestParam Double lon,
@@ -96,7 +96,7 @@ public class AlojamientoControlador {
         }
     }
 
-    // Obtener un alojamiento por su id (incluye distancias a puntos de interés) - pública
+    // Obtener un alojamiento por su id 
     @GetMapping("/{id}")
     public ResponseEntity<?> getAlojamientoById(@PathVariable Integer id) {
         try {
@@ -147,7 +147,7 @@ public class AlojamientoControlador {
         }
     }
 
-    // Desactivar un alojamiento (dueño o admin)
+    // Desactivar un alojamiento
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_ANFITRION')")
     public ResponseEntity<?> deleteAlojamiento(@AuthenticationPrincipal UsuarioToken usuario,
@@ -164,7 +164,7 @@ public class AlojamientoControlador {
         }
     }
 
-    // Obtener las reseñas de un alojamiento - pública
+    // Obtener las reseñas de un alojamiento
     @GetMapping("/{id}/resenas")
     public ResponseEntity<?> getResenas(@PathVariable Integer id) {
         try {

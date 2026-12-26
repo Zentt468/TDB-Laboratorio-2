@@ -1,9 +1,6 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Punto de interés turístico (metro, playa, museo). Tabla: punto_interes.
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
+
 public class PuntoInteresEntity {
 
     private Integer id;

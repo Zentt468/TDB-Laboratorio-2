@@ -1,11 +1,7 @@
-# Levanta todo el sistema con:  docker compose up --build
-#   - Base de datos PostgreSQL + PostGIS (puerto 5433 en tu PC)
-#   - Backend Java (http://localhost:8080/api)
-#   - Frontend   (http://localhost:5500)
 services:
   db:
     image: postgis/postgis:16-3.4
-    platform: linux/amd64          # permite correrlo también en Mac con chip M1/M2/M3
+    platform: linux/amd64          
     environment:
       POSTGRES_DB: alojamientos
       POSTGRES_USER: postgres
@@ -13,7 +9,6 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      # El script se ejecuta automáticamente la PRIMERA vez que se crea la base de datos
       - ./database/script.sql:/docker-entrypoint-initdb.d/20_script.sql:ro
       - datos_postgres:/var/lib/postgresql/data
     healthcheck:
@@ -28,7 +23,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/alojamientos
       DB_USER: postgres
       DB_PASSWORD: postgres
-      JWT_SECRET: cambiar-esta-clave-secreta-en-produccion-2026
+      JWT_SECRET: wVU2NBSKkuQbqPRvfJWhDc3dFLniAZg5tys97OHI
       JWT_HORAS: "8"
       PORT: "8080"
     ports:

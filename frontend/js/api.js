@@ -1,6 +1,3 @@
-// =====================================================================
-//  Funciones para llamar a la API. Agregan el token JWT si hay sesión.
-// =====================================================================
 
 function obtenerToken() {
     return localStorage.getItem("token");
@@ -24,8 +21,7 @@ function cerrarSesion() {
     localStorage.removeItem("usuario");
 }
 
-// Hace una petición a la API y devuelve el JSON de respuesta.
-// Si la API responde con error, lanza un Error con el mensaje que envió el servidor.
+
 async function llamarApi(metodo, ruta, cuerpo) {
     const opciones = {
         method: metodo,
@@ -47,7 +43,7 @@ async function llamarApi(metodo, ruta, cuerpo) {
         throw new Error("No se pudo conectar con la API (" + API_URL + "). ¿Está encendido el backend?");
     }
 
-    // La API responde JSON, salvo algunos errores que vienen como texto (ej. "Alojamiento no encontrado")
+    
     const texto = await respuesta.text();
     let datos;
     try {
@@ -57,7 +53,7 @@ async function llamarApi(metodo, ruta, cuerpo) {
     }
 
     if (!respuesta.ok) {
-        // Token vencido: se cierra la sesión local
+        
         if (respuesta.status === 401 && token !== null) {
             cerrarSesion();
             actualizarMenu();

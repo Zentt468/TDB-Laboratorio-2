@@ -1,9 +1,6 @@
 package cl.usach.tbd.alojamientos.seguridad;
 
-/**
- * Datos del usuario que vienen dentro del token JWT.
- * El filtro JwtFiltro deja un objeto de esta clase en la petición cuando el token es válido.
- */
+
 public class UsuarioToken {
 
     private final int id;

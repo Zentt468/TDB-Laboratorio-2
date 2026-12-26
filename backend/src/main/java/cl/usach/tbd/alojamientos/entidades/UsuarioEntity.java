@@ -1,9 +1,6 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Datos de un usuario (registro e inicio de sesión). Tabla: usuario.
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
+
 public class UsuarioEntity {
 
     private Integer id;

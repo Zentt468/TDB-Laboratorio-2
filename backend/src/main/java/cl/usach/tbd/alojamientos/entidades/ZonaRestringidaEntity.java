@@ -2,11 +2,7 @@ package cl.usach.tbd.alojamientos.entidades;
 
 import java.util.Map;
 
-/**
- * Polígono con restricción municipal de arriendo turístico. Tabla: zona_restringida.
- * geometria es un GeoJSON: {"type": "Polygon", "coordinates": [...]}
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
+
 public class ZonaRestringidaEntity {
 
     private Integer id;

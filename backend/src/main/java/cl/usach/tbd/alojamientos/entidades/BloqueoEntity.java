@@ -1,9 +1,5 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Fechas bloqueadas por el anfitrión. Tabla: bloqueo.
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
 public class BloqueoEntity {
 
     private Integer id;

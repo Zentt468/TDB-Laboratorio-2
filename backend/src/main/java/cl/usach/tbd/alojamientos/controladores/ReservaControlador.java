@@ -34,7 +34,7 @@ public class ReservaControlador {
     @Autowired
     private ReservaServicio reservaServicio;
 
-    // Obtener reservas: huésped -> las suyas, anfitrión -> las de sus alojamientos, admin -> todas
+    // Obtener reservas
     @GetMapping
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_ANFITRION', 'ROLE_HUESPED')")
     public ResponseEntity<?> getReservas(@AuthenticationPrincipal UsuarioToken usuario) {
@@ -46,7 +46,7 @@ public class ReservaControlador {
         }
     }
 
-    // Crear una reserva (PENDIENTE). El trigger revisa las fechas y calcula el monto
+    // Crear una reserva
     @PostMapping
     @PreAuthorize("hasAnyRole('ROLE_HUESPED')")
     public ResponseEntity<?> createReserva(@AuthenticationPrincipal UsuarioToken usuario,
@@ -98,7 +98,7 @@ public class ReservaControlador {
         }
     }
 
-    // Pagar una reserva (transacción: pago + confirmación)
+    // Pagar una reserva 
     @PostMapping("/{id}/pagar")
     @PreAuthorize("hasAnyRole('ROLE_HUESPED')")
     public ResponseEntity<?> pagarReserva(@AuthenticationPrincipal UsuarioToken usuario,
@@ -136,7 +136,6 @@ public class ReservaControlador {
         } catch (NoSuchElementException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         } catch (SQLException e) {
-            // Aquí llega el mensaje del trigger trg_validar_resena
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(UtilJdbc.mensajeError(e));
         }
     }

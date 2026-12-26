@@ -1,9 +1,6 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Tarifa de temporada de un alojamiento. Tabla: tarifa_temporada.
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
+
 public class TarifaEntity {
 
     private Integer id;

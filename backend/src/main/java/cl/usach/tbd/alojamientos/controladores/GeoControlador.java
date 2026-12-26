@@ -32,7 +32,7 @@ public class GeoControlador {
     @Autowired
     private GeoServicio geoServicio;
 
-    // Obtener las categorías de puntos de interés - pública
+    // Obtener las categorías de puntos de interés
     @GetMapping("/categorias")
     public ResponseEntity<?> getCategorias() {
         try {
@@ -43,7 +43,7 @@ public class GeoControlador {
         }
     }
 
-    // Obtener los puntos de interés (GeoJSON), opcionalmente por categoría - pública
+    // Obtener los puntos de interés
     @GetMapping("/puntos-interes")
     public ResponseEntity<?> getPuntosInteres(@RequestParam(required = false) String categoria) {
         try {
@@ -54,7 +54,7 @@ public class GeoControlador {
         }
     }
 
-    // Crear un punto de interés (un trigger recalcula las distancias)
+    // Crear un punto de interés
     @PostMapping("/puntos-interes")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN')")
     public ResponseEntity<?> createPuntoInteres(@RequestBody PuntoInteresEntity punto) {
@@ -68,7 +68,7 @@ public class GeoControlador {
         }
     }
 
-    // Obtener los polígonos de barrios (GeoJSON) - pública
+    // Obtener los polígonos de barrios 
     @GetMapping("/barrios")
     public ResponseEntity<?> getBarrios() {
         try {
@@ -79,7 +79,7 @@ public class GeoControlador {
         }
     }
 
-    // Obtener las zonas restringidas (GeoJSON) - pública
+    // Obtener las zonas restringidas 
     @GetMapping("/zonas-restringidas")
     public ResponseEntity<?> getZonasRestringidas() {
         try {
@@ -90,7 +90,7 @@ public class GeoControlador {
         }
     }
 
-    // Crear una zona restringida (GeoJSON Polygon)
+    // Crear una zona restringida 
     @PostMapping("/zonas-restringidas")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN')")
     public ResponseEntity<?> createZonaRestringida(@RequestBody ZonaRestringidaEntity zona) {
@@ -104,7 +104,7 @@ public class GeoControlador {
         }
     }
 
-    // Mapa de presión turística por barrio para un mes (vista materializada, GeoJSON)
+    // Mapa de presión turística por barrio para un mes 
     @GetMapping("/mapa/presion-turistica")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_ANFITRION')")
     public ResponseEntity<?> getPresionTuristica(@RequestParam String mes) {

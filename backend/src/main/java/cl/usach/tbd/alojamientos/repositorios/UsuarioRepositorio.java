@@ -11,14 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * Acceso a la tabla usuario.
- * Las contraseñas se encriptan con bcrypt dentro de PostgreSQL (extensión pgcrypto):
- *   crypt('clave', gen_salt('bf'))  -> guarda el hash
- *   password_hash = crypt('clave', password_hash)  -> compara al iniciar sesión
- *
- * Nota: "try (...)" cierra automáticamente la conexión y la consulta al terminar.
- */
+
 @Repository
 public class UsuarioRepositorio {
 
@@ -44,7 +37,6 @@ public class UsuarioRepositorio {
         }
     }
 
-    /** Devuelve el usuario si el email y la contraseña son correctos, o null si no. */
     public Map<String, Object> verificarCredenciales(String email, String password) throws SQLException {
         String sql = "SELECT id, nombre, email, rol, telefono FROM usuario "
                 + "WHERE email = ? AND password_hash = crypt(?, password_hash)";

@@ -13,9 +13,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Datos geográficos de apoyo (puntos de interés, barrios, zonas) y el mapa de presión turística.
- */
+
 @Service
 public class GeoServicio {
 
@@ -78,7 +76,7 @@ public class GeoServicio {
         return geoRepositorio.crearZonaRestringida(nombre, comuna, normativa, geojson);
     }
 
-    /** mes = "2026-12"  ->  se busca el mes 2026-12-01 en la vista materializada. */
+    
     public Map<String, Object> presionTuristica(String mes) throws SQLException {
         mes = Validar.texto(mes, "mes");
         Date primerDia = Validar.fecha(mes + "-01", "mes");

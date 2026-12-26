@@ -13,10 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * Consultas de datos geográficos: puntos de interés, barrios, zonas restringidas
- * y la vista materializada de presión turística. Todo se entrega en GeoJSON.
- */
+
 @Repository
 public class GeoRepositorio {
 
@@ -43,10 +40,7 @@ public class GeoRepositorio {
         }
     }
 
-    /**
-     * Inserta un punto de interés. El trigger trg_distancias_poi recalcula
-     * automáticamente las distancias de todos los alojamientos.
-     */
+ 
     public Map<String, Object> crearPuntoInteres(String nombre, String categoria, double lat, double lon) throws SQLException {
         String sql = "INSERT INTO punto_interes (nombre, categoria_id, ubicacion) "
                 + "SELECT ?, c.id, ST_SetSRID(ST_MakePoint(?, ?), 4326) FROM categoria_poi c WHERE c.nombre = ? "
@@ -62,7 +56,7 @@ public class GeoRepositorio {
             if (rs.next()) {
                 return UtilJdbc.filaAMapa(rs);
             }
-            return null;   // la categoría no existe
+            return null;   
         }
     }
 
@@ -88,7 +82,7 @@ public class GeoRepositorio {
         }
     }
 
-    /** Recibe la geometría en texto GeoJSON ({"type":"Polygon","coordinates":[...]}). */
+    
     public Map<String, Object> crearZonaRestringida(String nombre, String comuna, String normativa, String geojson) throws SQLException {
         String sql = "INSERT INTO zona_restringida (nombre, comuna, normativa, geom) "
                 + "VALUES (?, ?, ?, ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)) "
@@ -106,7 +100,7 @@ public class GeoRepositorio {
         }
     }
 
-    /** Lee la vista materializada para un mes (primer día del mes). */
+   
     public Map<String, Object> presionTuristica(Date mes) throws SQLException {
         String sql = "SELECT barrio_id, barrio, comuna, mes, dias_mes, alojamientos_activos, noches_reservadas, "
                 + "       COALESCE(ocupacion_pct, 0) AS ocupacion_pct, area_km2, alojamientos_por_km2, "

@@ -1,6 +1,4 @@
-// =====================================================================
-//  Lógica de la interfaz (JavaScript sin frameworks)
-// =====================================================================
+
 
 const CENTRO_INICIAL = [-33.0245, -71.5518];   // Viña del Mar
 
@@ -19,9 +17,6 @@ let circuloBusqueda = null;
 let marcadorPublicar = null;
 let capaPresion = null;
 
-// ---------------------------------------------------------------------
-//  Utilidades
-// ---------------------------------------------------------------------
 
 function el(id) {
     return document.getElementById(id);
@@ -75,9 +70,7 @@ function nombreTipo(tipo) {
     return "Departamento";
 }
 
-// ---------------------------------------------------------------------
-//  Menú y vistas
-// ---------------------------------------------------------------------
+
 
 function mostrarVista(idVista) {
     const vistas = document.querySelectorAll(".vista");
@@ -95,7 +88,6 @@ function mostrarVista(idVista) {
         }
     }
 
-    // Leaflet necesita recalcular el tamaño cuando el mapa estaba oculto
     if (idVista === "vista-buscar") {
         mapaBuscar.invalidateSize();
     } else if (idVista === "vista-reservas") {
@@ -109,7 +101,6 @@ function mostrarVista(idVista) {
     }
 }
 
-// Muestra u oculta botones según el rol del usuario (la API igual valida los permisos)
 function actualizarMenu() {
     const usuario = obtenerUsuario();
     const rol = usuario === null ? "" : usuario.rol;
@@ -135,9 +126,6 @@ function mostrarElementos(selector, visible) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Mapa de búsqueda
-// ---------------------------------------------------------------------
 
 function crearMapa(idDiv) {
     const mapa = L.map(idDiv).setView(CENTRO_INICIAL, 13);
@@ -235,9 +223,6 @@ function mostrarCapa(capa, visible) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Búsqueda (endpoint con ST_DWithin)
-// ---------------------------------------------------------------------
 
 async function buscar(evento) {
     evento.preventDefault();
@@ -293,9 +278,6 @@ function mostrarResultados(geojson) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Ficha del alojamiento
-// ---------------------------------------------------------------------
 
 async function verDetalle(id) {
     try {
@@ -377,9 +359,6 @@ async function reservar(alojamientoId) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Reservas
-// ---------------------------------------------------------------------
 
 async function cargarReservas() {
     const usuario = obtenerUsuario();
@@ -475,9 +454,6 @@ async function resenar(id) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Anfitrión: publicar, precio sugerido, tarifas
-// ---------------------------------------------------------------------
 
 function iniciarMapaPublicar() {
     if (mapaPublicar !== null) {
@@ -549,7 +525,6 @@ async function publicar(evento) {
         el("form-publicar").reset();
         cargarMisAlojamientos();
     } catch (e) {
-        // Aquí aparece, por ejemplo, el mensaje del trigger de zonificación municipal
         mostrarMensaje(e.message, true);
     }
 }
@@ -620,9 +595,6 @@ async function guardarTarifa(evento) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Presión turística (vista materializada)
-// ---------------------------------------------------------------------
 
 function iniciarMapaPresion() {
     if (mapaPresion !== null) {
@@ -702,9 +674,6 @@ async function accionAdmin(ruta) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Login y registro
-// ---------------------------------------------------------------------
 
 async function iniciarSesion(evento) {
     evento.preventDefault();
@@ -741,9 +710,6 @@ async function registrarse(evento) {
     }
 }
 
-// ---------------------------------------------------------------------
-//  Inicio: se conectan los botones con sus funciones
-// ---------------------------------------------------------------------
 
 function iniciar() {
     iniciarMapaBuscar();

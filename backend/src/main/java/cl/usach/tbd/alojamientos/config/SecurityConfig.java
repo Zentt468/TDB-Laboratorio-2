@@ -18,12 +18,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Configuración de seguridad.
- *  - @EnableMethodSecurity activa las anotaciones @PreAuthorize de los controladores (RBAC).
- *  - Sin sesiones (STATELESS): cada petición se identifica solo con su token JWT.
- *  - JwtFiltro (middleware) se ejecuta antes de cada controlador.
- */
+
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
@@ -33,18 +28,16 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // Spring Security 6 se configura con esta sintaxis (x -> x.algo()), es la forma oficial
         http.csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
             .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // Todas las rutas "pasan"; quién puede usar cada una lo decide @PreAuthorize en el controlador
             .authorizeHttpRequests(rutas -> rutas.anyRequest().permitAll())
             .addFilterBefore(new JwtFiltro(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    /** CORS: permite que el frontend (otro puerto) llame a la API desde el navegador. */
+    // Permite que el frontend llame a la API desde el navegador 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuracion = new CorsConfiguration();

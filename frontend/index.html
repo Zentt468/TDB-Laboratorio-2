@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alojamientos Turísticos - Grupo 4</title>
-    <!-- Leaflet: librería de mapas (se carga desde un CDN) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
 
 <header>
-    <h1>🏖️ Alojamientos V Región</h1>
+    <h1>Alojamientos V Región</h1>
     <nav>
         <button class="pestana activa" data-vista="vista-buscar">Buscar</button>
         <button class="pestana solo-sesion" data-vista="vista-reservas">Reservas</button>
@@ -28,7 +27,6 @@
 <div id="mensaje" class="oculto"></div>
 
 <main>
-    <!-- ==================== BUSCAR ==================== -->
     <section id="vista-buscar" class="vista">
         <div class="columna-izquierda">
             <h2>Buscar alojamiento</h2>
@@ -72,13 +70,13 @@
         </div>
     </section>
 
-    <!-- ==================== RESERVAS ==================== -->
+   
     <section id="vista-reservas" class="vista oculto">
         <h2 id="titulo-reservas">Reservas</h2>
         <div id="tabla-reservas"></div>
     </section>
 
-    <!-- ==================== ANFITRIÓN ==================== -->
+    
     <section id="vista-anfitrion" class="vista oculto">
         <div class="columna-izquierda">
             <h2>Publicar alojamiento</h2>
@@ -132,7 +130,7 @@
         </div>
     </section>
 
-    <!-- ==================== PRESIÓN TURÍSTICA ==================== -->
+    
     <section id="vista-presion" class="vista oculto">
         <div class="columna-izquierda">
             <h2>Presión turística por barrio</h2>
@@ -159,7 +157,7 @@
         </div>
     </section>
 
-    <!-- ==================== LOGIN / REGISTRO ==================== -->
+    
     <section id="vista-login" class="vista oculto">
         <div class="dos-columnas">
             <form id="form-login" class="tarjeta">

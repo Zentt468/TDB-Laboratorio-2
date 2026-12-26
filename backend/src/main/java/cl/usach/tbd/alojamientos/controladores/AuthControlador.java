@@ -32,7 +32,7 @@ public class AuthControlador {
     @Autowired
     private AuthServicio authServicio;
 
-    // Registrar un usuario nuevo (HUESPED o ANFITRION)
+    // Registrar un usuario nuevo 
     @PostMapping("/registro")
     public ResponseEntity<?> registrar(@RequestBody UsuarioEntity usuario) {
         try {

@@ -54,7 +54,7 @@ public class AdminControlador {
         }
     }
 
-    // Marcar como COMPLETADA las reservas confirmadas que ya terminaron
+    // Marcar como completada las reservas confirmadas que ya terminaron
     @PostMapping("/completar-reservas")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN')")
     public ResponseEntity<?> completarReservas() {

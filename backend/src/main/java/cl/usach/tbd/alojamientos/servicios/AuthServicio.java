@@ -13,9 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Registro e inicio de sesión.
- */
+
 @Service
 public class AuthServicio {
 
@@ -38,14 +36,13 @@ public class AuthServicio {
         if (password.length() < 6) {
             throw new IllegalArgumentException("La contraseña debe tener al menos 6 caracteres");
         }
-        // Nadie puede registrarse como ADMIN desde la API pública
         Validar.opcion(rol, "rol", new String[]{"HUESPED", "ANFITRION"});
 
         Map<String, Object> creado = usuarioRepositorio.crear(nombre, email, password, rol, telefono);
         return respuestaConToken(creado);
     }
 
-    /** Devuelve vacío si el email o la contraseña son incorrectos. */
+    
     public Optional<Map<String, Object>> login(UsuarioEntity usuario) throws SQLException {
         String email = Validar.texto(usuario.getEmail(), "email").toLowerCase();
         String password = Validar.texto(usuario.getPassword(), "password");

@@ -17,10 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-/**
- * Reglas de negocio de reservas, pagos y reseñas.
- * La disponibilidad y el monto los controla la base de datos (trigger trg_validar_reserva).
- */
+
 @Service
 public class ReservaServicio {
 
@@ -39,7 +36,7 @@ public class ReservaServicio {
         return reservaRepositorio.crear(alojamientoId, huesped.getId(), inicio, fin, cantidad);
     }
 
-    /** El huésped ve sus reservas, el anfitrión las de sus alojamientos y el admin todas. */
+    
     public List<Map<String, Object>> listar(UsuarioToken usuario) throws SQLException {
         if (usuario.getRol().equals("HUESPED")) {
             return reservaRepositorio.listarPorHuesped(usuario.getId());
@@ -50,7 +47,7 @@ public class ReservaServicio {
         return reservaRepositorio.listarTodas();
     }
 
-    /** Solo la puede ver el huésped, el anfitrión del alojamiento o un admin. */
+    
     public Map<String, Object> detalle(UsuarioToken usuario, int id) throws SQLException {
         Map<String, Object> reserva = buscar(id);
         boolean esHuesped = UtilJdbc.entero(reserva, "huesped_id") == usuario.getId();

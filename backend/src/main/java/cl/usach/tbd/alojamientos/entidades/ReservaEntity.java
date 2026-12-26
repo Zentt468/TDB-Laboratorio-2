@@ -1,10 +1,5 @@
 package cl.usach.tbd.alojamientos.entidades;
 
-/**
- * Datos para crear una reserva. Tabla: reserva.
- * El monto_total no se recibe: lo calcula un trigger en la base de datos.
- * En el JSON los nombres van con guion bajo (ej. precioBase -> "precio_base").
- */
 public class ReservaEntity {
 
     private Integer id;

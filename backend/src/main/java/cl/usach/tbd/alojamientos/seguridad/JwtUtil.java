@@ -12,14 +12,7 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Creación y validación de JSON Web Tokens (RFC 7519) con algoritmo HS256.
- *
- * Un JWT tiene 3 partes separadas por puntos:  CABECERA.CONTENIDO.FIRMA
- *   - CABECERA:  {"alg":"HS256","typ":"JWT"} en Base64URL
- *   - CONTENIDO: datos del usuario + expiración (exp) en Base64URL
- *   - FIRMA:     HMAC-SHA256(CABECERA + "." + CONTENIDO, clave secreta) en Base64URL
- */
+
 @Component
 public class JwtUtil {
 
@@ -55,7 +48,6 @@ public class JwtUtil {
         }
     }
 
-    /** Devuelve los datos del usuario si el token es válido, o null si no lo es. */
     public UsuarioToken validarToken(String token) {
         try {
             String[] partes = token.split("\\.");
@@ -63,7 +55,7 @@ public class JwtUtil {
                 return null;
             }
 
-            // 1) La firma debe coincidir (si alguien cambió el contenido, no coincide)
+            
             String firmaEsperada = firmar(partes[0] + "." + partes[1]);
             boolean firmaCorrecta = MessageDigest.isEqual(
                     firmaEsperada.getBytes(StandardCharsets.UTF_8),
@@ -72,7 +64,7 @@ public class JwtUtil {
                 return null;
             }
 
-            // 2) Leer el contenido y revisar que no haya expirado
+            
             byte[] bytes = Base64.getUrlDecoder().decode(partes[1]);
             Map<?, ?> contenido = json.readValue(bytes, Map.class);
 
@@ -87,7 +79,7 @@ public class JwtUtil {
             String rol = (String) contenido.get("rol");
             return new UsuarioToken(id, email, nombre, rol);
         } catch (Exception e) {
-            return null;   // token mal formado
+            return null;   
         }
     }
 
