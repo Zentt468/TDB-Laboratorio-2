@@ -16,9 +16,9 @@ INSERT INTO barrio (nombre, comuna, geom) VALUES
 ('Vina Norte (Las Salinas - Acapulco)', 'Vina del Mar', ST_GeomFromText('POLYGON((-71.565 -33.018, -71.535 -33.018, -71.535 -32.985, -71.565 -32.985, -71.565 -33.018))', 4326)),
 ('Vina Centro', 'Vina del Mar', ST_GeomFromText('POLYGON((-71.565 -33.035, -71.535 -33.035, -71.535 -33.018, -71.565 -33.018, -71.565 -33.035))', 4326)),
 ('Recreo', 'Vina del Mar', ST_GeomFromText('POLYGON((-71.595 -33.045, -71.565 -33.045, -71.565 -33.020, -71.595 -33.020, -71.595 -33.045))', 4326)),
-('Cerros Alegre y Concepcion', 'Valparaiso', ST_GeomFromText('POLYGON((-71.635 -33.050, -71.622 -33.050, -71.622 -33.039, -71.635 -33.039, -71.635 -33.050))', 4326)),
-('Plan de Valparaiso', 'Valparaiso', ST_GeomFromText('POLYGON((-71.635 -33.039, -71.605 -33.039, -71.605 -33.028, -71.635 -33.028, -71.635 -33.039))', 4326)),
-('Cerro Bellavista', 'Valparaiso', ST_GeomFromText('POLYGON((-71.622 -33.052, -71.605 -33.052, -71.605 -33.039, -71.622 -33.039, -71.622 -33.052))', 4326)),
+('Cerros Alegre y Concepcion', 'Valparaiso', ST_GeomFromText('POLYGON((-71.6340 -33.0400, -71.6300 -33.0410, -71.6230 -33.0440, -71.6230 -33.0500, -71.6340 -33.0500, -71.6340 -33.0400))', 4326)),
+('Plan de Valparaiso', 'Valparaiso', ST_GeomFromText('POLYGON((-71.6300 -33.0385, -71.6100 -33.0420, -71.6000 -33.0430, -71.6000 -33.0480, -71.6150 -33.0470, -71.6230 -33.0440, -71.6300 -33.0410, -71.6300 -33.0385))', 4326)),
+('Cerro Bellavista', 'Valparaiso', ST_GeomFromText('POLYGON((-71.6230 -33.0440, -71.6150 -33.0470, -71.6000 -33.0480, -71.6000 -33.0520, -71.6230 -33.0520, -71.6230 -33.0440))', 4326)),
 ('Santiago Centro', 'Santiago', ST_GeomFromText('POLYGON((-70.665 -33.452, -70.635 -33.452, -70.635 -33.432, -70.665 -33.432, -70.665 -33.452))', 4326)),
 ('Providencia', 'Providencia', ST_GeomFromText('POLYGON((-70.635 -33.440, -70.600 -33.440, -70.600 -33.415, -70.635 -33.415, -70.635 -33.440))', 4326)),
 ('Pucon Centro', 'Pucon', ST_GeomFromText('POLYGON((-71.990 -39.295, -71.935 -39.295, -71.935 -39.265, -71.990 -39.265, -71.990 -39.295))', 4326))^;
@@ -71,8 +71,8 @@ INSERT INTO punto_interes (nombre, id_categoria, ubicacion) VALUES
 
 UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-71.9540, -39.2820), 4326) WHERE id_alojamiento = 1^; -- Cabana en Pucon
 UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-70.6250, -33.4330), 4326) WHERE id_alojamiento = 2^; -- Dept Centrico Stgo (Providencia)
-UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-71.5560, -33.0170), 4326) WHERE id_alojamiento = 3^; -- Chalet Vina del Mar
-UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-71.5440, -32.9710), 4326) WHERE id_alojamiento = 4^; -- Cabana en la playa
+UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-71.5520, -33.0170), 4326) WHERE id_alojamiento = 3^; -- Chalet Vina del Mar
+UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-71.5420, -32.9745), 4326) WHERE id_alojamiento = 4^; -- Cabana en la playa
 UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-70.6510, -33.4390), 4326) WHERE id_alojamiento = 5^; -- Casa en Centro de Stgo
 
 
@@ -89,7 +89,7 @@ INSERT INTO alojamiento (id_usuario, titulo, tipo_alojamiento, ciudad, direccion
 (1, 'Casa Recreo vista bahia', 'Casa', 'Vina del Mar', 'Av. Diego Portales 400', 6, 2, 110000.00, 'moderada', 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1170&auto=format&fit=crop', ST_SetSRID(ST_MakePoint(-71.5800, -33.0330), 4326)),
 (2, 'Loft Cerro Alegre', 'Departamento', 'Valparaiso', 'Pasaje Templeman 50', 2, 1, 42000.00, 'flexible', 'https://images.unsplash.com/photo-1621080870912-2303acd36026?q=80&w=687&auto=format&fit=crop', ST_SetSRID(ST_MakePoint(-71.6320, -33.0470), 4326)),
 (6, 'Casa patrimonial Cerro Bellavista', 'Casa', 'Valparaiso', 'Ferrari 300', 6, 2, 95000.00, 'estricta', 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1170&auto=format&fit=crop', ST_SetSRID(ST_MakePoint(-71.6180, -33.0470), 4326)),
-(1, 'Depto Plan de Valparaiso', 'Departamento', 'Valparaiso', 'Prat 700', 4, 1, 40000.00, 'flexible', 'https://images.unsplash.com/photo-1621080870912-2303acd36026?q=80&w=687&auto=format&fit=crop', ST_SetSRID(ST_MakePoint(-71.6220, -33.0360), 4326))^;
+(1, 'Depto Plan de Valparaiso', 'Departamento', 'Valparaiso', 'Av. Pedro Montt 1800', 4, 1, 40000.00, 'flexible', 'https://images.unsplash.com/photo-1621080870912-2303acd36026?q=80&w=687&auto=format&fit=crop', ST_SetSRID(ST_MakePoint(-71.6200, -33.0440), 4326))^;
 
 
 -- 8. RESERVAS PARA LA VISTA DE PRESIÓN TURÍSTICA
