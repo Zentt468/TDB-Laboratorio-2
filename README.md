@@ -1,131 +1,92 @@
-# Laboratorio 2 · Grupo 4: Plataforma de Arriendo de Alojamientos Turísticos
+# Laboratorio 2 · Grupo 4: 
 
----
 
-## 1. Arquitectura y tecnologías
-
-```
-┌────────────────────┐   HTTP + JSON / GeoJSON   ┌──────────────────────────────────────────────┐   JDBC (SQL)   ┌─────────────────────┐
-│  Frontend          │  ───────────────────────► │  Backend API REST (Spring Boot 3, Java 17)   │ ─────────────► │ PostgreSQL 16       │
-│  HTML + CSS +      │  Authorization: Bearer JWT│                                              │                │ + PostGIS 3         │
-│  JavaScript puro   │ ◄───────────────────────  │  Filtros: CORS → JwtFiltro · @PreAuthorize   │ ◄───────────── │                     │
-│  + Leaflet (mapas) │                           │  Controlador → Servicio → Repositorio        │                │ triggers,           │
-└────────────────────┘                           └──────────────────────────────────────────────┘                │ procedimientos,     │
-                                                                                                                 │ vista materializada │
-                                                                                                                 └─────────────────────┘
-```
-
-| Capa | Tecnología | Detalle |
-|------|------------|---------|
-| Base de datos | PostgreSQL 16 + PostGIS 3.4 + pgcrypto | SRID 4326 (WGS84). Índices **GIST** en todas las columnas espaciales. Contraseñas con bcrypt (`crypt`). |
-| Backend | Java 17, Spring Boot 3.3 (Web + Security + JDBC) | Controladores con `@RestController`, `@GetMapping`, `@PreAuthorize` y `ResponseEntity`. **Sin ORM**: no se usa JPA ni Hibernate. Todas las consultas están escritas en SQL con `PreparedStatement` sobre el `DataSource` de Spring. |
-| Seguridad | Spring Security + JWT HS256 (firmado con `javax.crypto.Mac`) | `JwtFiltro` (middleware, `OncePerRequestFilter`) valida el token y registra el rol como `ROLE_<rol>`. Cada endpoint declara quién puede usarlo con `@PreAuthorize("hasAnyRole(...)")` (RBAC). |
-| Frontend | HTML + CSS + JavaScript sin frameworks (Vanilla JS) + Leaflet 1.9 | Consume la API con `fetch` y dibuja el GeoJSON en mapas de OpenStreetMap. |
-| Despliegue | Docker Compose (opcional) | Tres servicios: `db`, `backend` y `frontend` (nginx). |
-
-**Capas del backend (arquitectura multicapa):**
-
-- **Controladores** (`controladores/`): definen las rutas con `@GetMapping`/`@PostMapping`, exigen el rol con `@PreAuthorize`, reciben los datos con `@PathVariable`, `@RequestParam` y `@RequestBody` (entidades), y responden con `ResponseEntity`.
-- **Entidades** (`entidades/`): clases con los datos que llegan en el cuerpo de las peticiones (ej. `AlojamientoEntity`, `ReservaEntity`).
-- **Servicios** (`servicios/`): validan los datos y los permisos de negocio (por ejemplo, "solo el dueño edita su alojamiento").
-- **Repositorios** (`repositorios/`): ejecutan el SQL con JDBC y transforman las filas en JSON o GeoJSON.
-- **Base de datos**: las reglas críticas viven en triggers y procedimientos, así que se cumplen aunque alguien inserte datos sin pasar por la API.
-- **Manejo de errores**: cada endpoint tiene su propio `try/catch` y responde con `ResponseEntity.status(...).body(mensaje)`. Los servicios lanzan excepciones estándar de Java y el controlador las traduce.
-
-**Roles (RBAC):**
-
-| Rol | Puede |
-|-----|-------|
-| *(sin sesión)* | Buscar alojamientos, ver fichas, reseñas, puntos de interés, barrios y zonas restringidas |
-| `HUESPED` | Lo anterior + reservar, pagar, cancelar sus reservas y reseñar estadías terminadas |
-| `ANFITRION` | Publicar, editar y desactivar **sus** alojamientos, tarifas de temporada, bloqueos de fechas, precio sugerido, ver las reservas de sus alojamientos y el mapa de presión turística |
-| `ADMIN` | Todo lo anterior sobre cualquier alojamiento + crear puntos de interés y zonas restringidas, refrescar la vista materializada y recalcular distancias |
-
----
-
-## 2. Manual de instalación y despliegue
-
-**Requisitos:** Docker Desktop (Windows o Mac) o Docker Engine con el plugin Compose (Linux). Los puertos **5433, 8080 y 5500** deben estar libres.
+## Cómo ejecutarlo
 
 ```bash
-# 1. Clonar el repositorio y entrar a la carpeta
-git clone <URL_DEL_REPOSITORIO>
-cd <carpeta-del-repositorio>
-
-# 2. Construir y levantar los 3 servicios
 docker compose up --build
 ```
 
-La primera vez tarda unos minutos, porque descarga las imágenes y compila el backend con Maven. Sabrás que está listo cuando aparezca en la consola:
+- **Backend:** el `--build` es necesario la primera vez, porque se agregaron clases Java.
+- **Base de datos:** se usa la imagen `postgis/postgis:15-3.4-alpine`, con la misma versión 15 de PostgreSQL, así que el volumen de datos existente sigue sirviendo.
+- **Scripts SQL:** al arrancar, el backend ejecuta los scripts del Laboratorio 1 y después los nuevos:
 
-```
-backend-1  | API escuchando en http://localhost:8080/api
-```
+  | Etapa | Archivos (en orden) |
+  |-------|---------------------|
+  | Estructura | `schema.sql` → `procedures.sql` → **`schema_postgis.sql`** → **`procedures_postgis.sql`** |
+  | Datos | `data.sql` → **`data_postgis.sql`** |
+- **Frontend:** http://localhost:5173, con la nueva opción **"Buscar en mapa"** en la barra superior. Leaflet, la librería de mapas, se carga desde un CDN, así que no hay dependencias npm nuevas.
 
-3. Abre **http://localhost:5500** en el navegador.
-4. Opcionalmente, comprueba la API en **http://localhost:8080/api**, que responde `{"estado":"funcionando", ...}`.
+## Usuarios de prueba
 
-- Para detener todo: `Ctrl + C` y luego `docker compose down`.
-- Para **reiniciar la base de datos desde cero**: `docker compose down -v` y luego `docker compose up --build`. El script SQL solo se ejecuta cuando el volumen de datos está vacío.
-- Si quieres conectarte a la base con pgAdmin o DBeaver: host `localhost`, puerto **5433**, base `alojamientos`, usuario `postgres`, contraseña `postgres`.
+Son los mismos usuarios de Keycloak del Laboratorio 1. Se ingresa con el botón **"Iniciar sesión"**.
 
+| Usuario | Correo | Contraseña | Rol | Para probar en el Laboratorio 2 |
+|---------|--------|------------|-----|---------------------------------|
+| admin | admin@mish.cl | admin | ROLE_ADMIN | Presión turística, refrescar la vista materializada, recalcular distancias |
+| juan | juan@mish.cl | 1234567 | ROLE_ANFITRION | Publicar con ubicación (zonificación), precio sugerido, presión turística |
+| maria | maria@mish.cl | 12345678 | ROLE_ANFITRION | Publicar con ubicación (zonificación), precio sugerido, presión turística |
+| cristobal | cristobal@mish.cl | 12345 | ROLE_ANFITRION | Publicar con ubicación (zonificación), precio sugerido, presión turística |
+| diego | diego@mish.cl | 123456 | ROLE_HUESPED | Buscar en el mapa por radio y fechas, y reservar |
+| carla | carla@mish.cl | 1234 | ROLE_HUESPED | Buscar en el mapa por radio y fechas, y reservar |
 
----
+## Requerimientos del Grupo 4
 
-## 3. Usuarios de prueba
+| Requerimiento | Implementación |
+|---------------|----------------|
+| **Componente espacial** | `alojamiento.ubicacion` (POINT, columna nueva), `punto_interes.ubicacion` (POINT), `barrio.geom` y `zona_restringida.geom` (POLYGON). SRID 4326 |
+| **Índices GIST** | Sobre todas las columnas espaciales y sobre `(ubicacion::geography)`, para que `ST_DWithin` y `ST_Distance` en metros usen el índice (`schema_postgis.sql`) |
+| **GeoJSON** | La API entrega GeoJSON armado en PostgreSQL (`json_build_object` + `ST_AsGeoJSON`) y recibe GeoJSON al crear zonas restringidas (`ST_GeomFromGeoJSON`) |
+| **Tarea PostGIS:** búsqueda por punto + radio + fechas, ordenada por distancia | `GET /api/alojamientos/cercanos`. Usa `ST_DWithin` en metros, descarta las reservas que se cruzan (operador `&&` de `daterange`, igual que la búsqueda por ciudad del Lab 1) y ordena por `ST_Distance` |
+| **Trigger de zonificación municipal** | `trg_zonificacion_municipal`. Si un alojamiento ACTIVO queda dentro de una `zona_restringida` (`ST_Contains`), hace `RAISE EXCEPTION` y la API responde 400 con el mensaje |
+| **Procedimiento almacenado:** distancia al punto de interés más cercano de cada categoría | `sp_calcular_distancias_poi(id)`. Usa el operador KNN `<->` y `ST_Distance`, y guarda el resultado en `distancia_poi`. Se ejecuta solo con los triggers `trg_distancias_alojamiento` (al crear o mover un alojamiento) y `trg_distancias_poi` (al cambiar los POI). Se muestra en la ficha del mapa |
+| **Precio sugerido por ubicación** | Función `fn_precio_sugerido(tipo, capacidad, lon, lat, excluir_id)`: promedio, mínimo y máximo de los alojamientos ACTIVOS del mismo tipo y capacidad a 1 km o menos (`ST_DWithin` sobre `geography`). Se usa en el formulario "Publicar propiedad" |
+| **Vista materializada "Presión Turística por Barrio"** | `mv_presion_turistica_barrio`: por barrio y mes entrega los alojamientos activos (`ST_Contains`), las noches reservadas (`generate_series` reparte cada reserva noche a noche) y el % de ocupación. Pantalla "Presión turística" |
 
-Todos usan la contraseña **`clave123`**.
+## Endpoints nuevos
 
-| Email | Rol | Para probar |
-|-------|-----|-------------|
-| `admin@alojamientos.cl` | ADMIN | Panel de administración en "Presión turística" |
-| `carolina@alojamientos.cl` | ANFITRION | Dueña de 8 alojamientos |
-| `pedro@alojamientos.cl` | ANFITRION | Dueño de 7 alojamientos |
-| `ana@alojamientos.cl` | HUESPED | Tiene reservas pasadas, futuras y pendientes de pago |
-| `diego@alojamientos.cl` | HUESPED | Tiene reservas pasadas y futuras |
-
-Los datos de prueba están en **Viña del Mar y Valparaíso**: 7 barrios, 2 zonas restringidas, 15 puntos de interés (metro, playa y museo), 15 alojamientos y 16 reservas. Las fechas de las reservas se calculan a partir del día en que se ejecuta el script (`CURRENT_DATE ± n`), así que el script funciona en cualquier fecha.
-
----
-
-## 4. Documentación de la API
-
-**URL base:** `http://localhost:8080/api`
-
-### Resumen de endpoints
+Las rutas `GET /api/alojamientos/**` ya eran públicas. Se agregó `GET /api/geo/**` como pública en `SecurityConfig`. Las rutas con rol se protegen con `@PreAuthorize`.
 
 | Método | Ruta | Acceso | Descripción |
 |--------|------|--------|-------------|
-| POST | `/auth/registro` | Pública | Crear cuenta (`HUESPED` o `ANFITRION`) |
-| POST | `/auth/login` | Pública | Obtener token JWT |
-| GET | `/auth/perfil` | Con sesión | Datos del usuario |
-| GET | `/alojamientos` | Pública | Todos los activos (GeoJSON) |
-| GET | `/alojamientos/buscar` | Pública | **Búsqueda por punto, radio y fechas** (GeoJSON) |
-| GET | `/alojamientos/{id}` | Pública | Ficha con distancias a POI, tarifas y fechas ocupadas |
-| GET | `/alojamientos/{id}/resenas` | Pública | Reseñas |
-| GET | `/alojamientos/mios` | ANFITRION, ADMIN | Mis alojamientos |
-| POST | `/alojamientos` | ANFITRION, ADMIN | Publicar (pasa por el trigger de zonificación) |
-| PUT | `/alojamientos/{id}` | Dueño o ADMIN | Editar |
-| DELETE | `/alojamientos/{id}` | Dueño o ADMIN | Desactivar |
-| POST | `/alojamientos/{id}/tarifas` | Dueño o ADMIN | Tarifa de temporada |
-| POST | `/alojamientos/{id}/bloqueos` | Dueño o ADMIN | Bloquear fechas |
-| POST | `/alojamientos/{id}/distancias` | Dueño o ADMIN | Ejecuta `CALL sp_calcular_distancias_poi(id)` |
-| GET | `/alojamientos/precio-sugerido` | ANFITRION, ADMIN | **Precio sugerido** |
-| GET | `/reservas` | Con sesión | Huésped: las suyas · Anfitrión: las de sus alojamientos · Admin: todas |
-| POST | `/reservas` | HUESPED | Crear reserva |
-| GET | `/reservas/{id}` | Participantes o ADMIN | Detalle |
-| PUT | `/reservas/{id}/cancelar` | Participantes o ADMIN | Cancelar |
-| POST | `/reservas/{id}/pagar` | HUESPED dueño | Pagar (transacción) |
-| POST | `/reservas/{id}/resena` | HUESPED dueño | Reseñar |
-| GET | `/categorias` | Pública | Categorías de POI |
-| GET | `/puntos-interes?categoria=PLAYA` | Pública | POI (GeoJSON) |
-| POST | `/puntos-interes` | ADMIN | Crear POI (recalcula las distancias por trigger) |
-| GET | `/barrios` | Pública | Polígonos de barrios (GeoJSON) |
-| GET | `/zonas-restringidas` | Pública | Polígonos restringidos (GeoJSON) |
-| POST | `/zonas-restringidas` | ADMIN | Crear zona (`geometria` en GeoJSON Polygon) |
-| GET | `/mapa/meses` | ANFITRION, ADMIN | Meses disponibles en la vista materializada |
-| GET | `/mapa/presion-turistica?mes=AAAA-MM` | ANFITRION, ADMIN | **Presión turística** (GeoJSON) |
-| POST | `/admin/refrescar-vista` | ADMIN | `REFRESH MATERIALIZED VIEW` |
-| POST | `/admin/recalcular-distancias` | ADMIN | `CALL sp_calcular_distancias_todos()` |
-| POST | `/admin/completar-reservas` | ADMIN | Marca como `COMPLETADA` las reservas confirmadas que ya terminaron |
+| GET | `/api/alojamientos/cercanos?lat&lon&radio&fechaInicio&fechaFin&huespedes&tipo` | Público | **Búsqueda por radio y fechas** (GeoJSON, ordenado por distancia) |
+| GET | `/api/alojamientos/geojson` | Público | Alojamientos con ubicación (GeoJSON) |
+| GET | `/api/alojamientos/{id}/distancias` | Público | Distancias al metro, la playa y el museo más cercanos |
+| POST | `/api/alojamientos/{id}/distancias/recalcular` | Dueño o Admin | `CALL sp_calcular_distancias_poi(id)` |
+| GET | `/api/alojamientos/precio-sugerido?tipo&capacidad&lat&lon` | Anfitrión, Admin | **Precio sugerido** |
+| POST | `/api/alojamientos/con-ubicacion` | Anfitrión, Admin | Publicar con ubicación (**trigger de zonificación**) |
+| PUT | `/api/alojamientos/{id}/ubicacion` | Dueño o Admin | Cambiar la ubicación `{ "lat": .., "lon": .. }` |
+| GET | `/api/geo/puntos-interes?categoria=` | Público | Puntos de interés (GeoJSON) |
+| POST | `/api/geo/puntos-interes` | Admin | Crear un POI `{nombre, categoria, lat, lon}` (recalcula las distancias por trigger) |
+| GET | `/api/geo/barrios` | Público | Polígonos de barrios (GeoJSON) |
+| GET | `/api/geo/zonas-restringidas` | Público | Zonas restringidas (GeoJSON) |
+| POST | `/api/geo/zonas-restringidas` | Admin | Crear una zona: el cuerpo es un **GeoJSON Feature** Polygon con `properties.nombre/comuna/normativa` |
+| GET | `/api/geo/presion-turistica?mes=AAAA-MM` | Anfitrión, Admin | **Vista materializada** (GeoJSON) |
+| GET | `/api/geo/presion-turistica/meses` | Anfitrión, Admin | Meses disponibles |
+| POST | `/api/geo/presion-turistica/refrescar` | Admin | `REFRESH MATERIALIZED VIEW` |
+| POST | `/api/geo/distancias/recalcular` | Admin | `CALL sp_calcular_distancias_todos()` |
+
+
+## Archivos
+
+**Nuevos:**
+
+| Capa | Archivos |
+|------|----------|
+| SQL | `demo/src/main/resources/schema_postgis.sql`, `procedures_postgis.sql`, `data_postgis.sql` |
+| Backend | `Controller/AlojamientoGeoController.java`, `Controller/GeoController.java`, `Service/GeoService.java`, `Repository/GeoRepository.java`, `Repository/RowMapper/DistanciaPoiRowMapper.java`, `Repository/RowMapper/PrecioSugeridoRowMapper.java`, `DTO/AlojamientoUbicacionDTO.java`, `DTO/DistanciaPoiDTO.java`, `DTO/PrecioSugeridoDTO.java`, `DTO/PuntoInteresDTO.java`, `DTO/UbicacionDTO.java` |
+| Frontend | `services/geoService.js`, `components/MapaSelector.jsx`, `pages/BuscarMapaPage.jsx`, `pages/PresionTuristicaPage.jsx` |
+
+**Archivos existentes:**
+
+| Archivo | Cambio |
+|---------|--------|
+| `docker-compose.yml` | Imagen `postgres:15-alpine` → `postgis/postgis:15-3.4-alpine` |
+| `application.properties` | Se agregan los 3 scripts nuevos a `schema-locations` y `data-locations` |
+| `SecurityConfig.java` | Una línea: `GET /api/geo/**` pública |
+| `frontend/index.html` | Carga Leaflet (CSS y JS) |
+| `App.jsx` | Imports, vistas `mapa` y `presion`, y si el formulario trae ubicación se publica con `/con-ubicacion` |
+| `Navbar.jsx` | Botones "Buscar en mapa" (todos) y "Presión turística" (anfitrión y admin) |
+| `PublicarAlojamientoPage.jsx` | Mapa para elegir la ubicación, campos lat/lon y botón "Sugerir precio" |
+
 

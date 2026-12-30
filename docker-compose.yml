@@ -1,46 +1,71 @@
 services:
-  db:
-    image: postgis/postgis:16-3.4
-    platform: linux/amd64          
+  postgres-db:
+    # Laboratorio 2: imagen con la extensión PostGIS (misma versión 15 de PostgreSQL)
+    image: postgis/postgis:15-3.4-alpine
+    container_name: alojamientos-postgres
+    restart: "no"
     environment:
-      POSTGRES_DB: alojamientos
+      POSTGRES_DB: alojamientos_db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: password
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
-      - ./database/script.sql:/docker-entrypoint-initdb.d/20_script.sql:ro
-      - ./database/datos.sql:/docker-entrypoint-initdb.d/30_datos.sql:ro
-      - datos_postgres:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d alojamientos"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d alojamientos_db"]
       interval: 5s
-      timeout: 5s
-      retries: 20
+      retries: 10
 
-  backend:
-    build: ./backend
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    container_name: alojamientos-keycloak
+    restart: "no"
+    command: start-dev --import-realm
     environment:
-      DB_URL: jdbc:postgresql://db:5432/alojamientos
-      DB_USER: postgres
-      DB_PASSWORD: postgres
-      JWT_SECRET: wVU2NBSKkuQbqPRvfJWhDc3dFLniAZg5tys97OHI
-      JWT_HORAS: "8"
-      PORT: "8080"
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
     ports:
       - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./keycloak/alojamientos-realm-realm.json:/opt/keycloak/data/import/alojamientos-realm-realm.json:ro
+
+  backend:
+    build:
+      context: ./demo
+      dockerfile: Dockerfile
+    container_name: alojamientos-backend
+    restart: "no"
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/alojamientos_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8080/realms/alojamientos-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/alojamientos-realm/protocol/openid-connect/certs
     depends_on:
-      db:
+      postgres-db:
         condition: service_healthy
+      keycloak:
+        condition: service_started
 
   frontend:
-    image: nginx:alpine
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: alojamientos-frontend-app
+    restart: "no"
     ports:
-      - "5500:80"
+      - "5173:5173"
     volumes:
-      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
 
 volumes:
-  datos_postgres:
+  postgres_data:
+  keycloak_data:
