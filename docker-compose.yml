@@ -1,6 +1,5 @@
 services:
   postgres-db:
-    # Laboratorio 2: imagen con la extensión PostGIS (misma versión 15 de PostgreSQL)
     image: postgis/postgis:15-3.4-alpine
     container_name: alojamientos-postgres
     restart: "no"

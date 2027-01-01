@@ -1,16 +1,8 @@
--- =====================================================================
---  LABORATORIO 2 - Grupo 4: procedimientos, funciones y triggers espaciales
---  Se AGREGA a procedures.sql del Laboratorio 1 sin modificarlo.
--- =====================================================================
+-- Procedimiento almacenado y Triggers : Laboratorio 2
 
 
--- ---------------------------------------------------------------------
--- Procedimiento Almacenado 3 (requisito del Grupo 4)
--- Calcula y guarda, para UN alojamiento, la distancia en metros al punto de
--- interés más cercano de CADA categoría (metro, playa, museo...).
---  * El operador <-> sobre geography usa el índice GIST para encontrar el más cercano.
---  * ST_Distance sobre geography entrega la distancia real en metros.
--- ---------------------------------------------------------------------
+
+-- Procedimiento Almacenado 3
 CREATE OR REPLACE PROCEDURE sp_calcular_distancias_poi(p_id_alojamiento INT)
 LANGUAGE plpgsql
 AS $$
@@ -50,7 +42,7 @@ END;
 $$^;
 
 
--- Recalcula las distancias de TODOS los alojamientos (se usa cuando cambian los puntos de interés)
+-- Recalcula las distancias de TODOS los alojamientos 
 CREATE OR REPLACE PROCEDURE sp_calcular_distancias_todos()
 LANGUAGE plpgsql
 AS $$
@@ -64,12 +56,8 @@ END;
 $$^;
 
 
--- ---------------------------------------------------------------------
--- Función: precio sugerido por ubicación (requisito del Grupo 4)
--- Promedio del precio por noche de los alojamientos ACTIVOS del mismo tipo y
--- capacidad que están a 1 km o menos (ST_DWithin en metros) del punto indicado.
--- p_excluir_id sirve para no comparar un alojamiento consigo mismo.
--- ---------------------------------------------------------------------
+
+-- Función: precio sugerido por ubicación 
 CREATE OR REPLACE FUNCTION fn_precio_sugerido(
 	p_tipo VARCHAR,
 	p_capacidad INT,
@@ -94,11 +82,8 @@ AS $$
 $$ LANGUAGE sql STABLE^;
 
 
--- ---------------------------------------------------------------------
--- Trigger 3: Zonificación municipal (requisito del Grupo 4)
--- Impide publicar (insertar, mover o reactivar) un alojamiento ACTIVO cuya
--- ubicación esté dentro de un polígono con restricción de arriendo de corto plazo.
--- ---------------------------------------------------------------------
+
+-- Trigger 3: Zonificación municipal 
 CREATE OR REPLACE FUNCTION fn_zonificacion_municipal()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -124,10 +109,8 @@ FOR EACH ROW
 EXECUTE FUNCTION fn_zonificacion_municipal()^;
 
 
--- ---------------------------------------------------------------------
--- Trigger 4: cuando se crea un alojamiento o cambia su ubicación,
--- se llama al procedimiento que recalcula sus distancias a los puntos de interés.
--- ---------------------------------------------------------------------
+
+-- Trigger 4: cuando se crea un alojamiento o cambia su ubicación, se llama al procedimiento.
 CREATE OR REPLACE FUNCTION fn_distancias_alojamiento()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -142,10 +125,7 @@ FOR EACH ROW
 EXECUTE FUNCTION fn_distancias_alojamiento()^;
 
 
--- ---------------------------------------------------------------------
--- Trigger 5: cuando cambian los puntos de interés, se recalculan las
--- distancias de todos los alojamientos.
--- ---------------------------------------------------------------------
+-- Trigger 5: cuando cambian los puntos de interés, se recalculan las distancias.
 CREATE OR REPLACE FUNCTION fn_distancias_poi()
 RETURNS TRIGGER AS $$
 BEGIN

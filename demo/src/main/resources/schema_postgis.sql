@@ -1,27 +1,15 @@
--- =====================================================================
---  LABORATORIO 2 - Grupo 4: componente espacial (PostGIS)
---  Este archivo se AGREGA a lo del Laboratorio 1 (schema.sql) sin modificarlo.
---  Se ejecuta en cada inicio, por eso todo usa IF NOT EXISTS.
---  Sistema de coordenadas: WGS84 (SRID 4326) -> longitud, latitud.
--- =====================================================================
+-- Crear tablas : Laboratorio 2
 
 CREATE EXTENSION IF NOT EXISTS postgis^;
 
 
--- ---------------------------------------------------------------------
--- 1. Nuevas columnas en alojamiento
--- ---------------------------------------------------------------------
 
--- Ubicación GPS del alojamiento (punto)
+-- Ubicación GPS del alojamiento
 ALTER TABLE alojamiento ADD COLUMN IF NOT EXISTS ubicacion geometry(Point, 4326)^;
 
 -- Un alojamiento ACTIVO está publicado; INACTIVO no aparece en búsquedas
 ALTER TABLE alojamiento ADD COLUMN IF NOT EXISTS estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO'^;
 
-
--- ---------------------------------------------------------------------
--- 2. Nuevas tablas espaciales
--- ---------------------------------------------------------------------
 
 -- Polígonos de barrios / sectores de las comunas
 CREATE TABLE IF NOT EXISTS barrio (
@@ -55,7 +43,6 @@ CREATE TABLE IF NOT EXISTS punto_interes (
 )^;
 
 -- Distancia de cada alojamiento al punto de interés más cercano de cada categoría.
--- La llena el procedimiento sp_calcular_distancias_poi.
 CREATE TABLE IF NOT EXISTS distancia_poi (
 	id_alojamiento INT NOT NULL REFERENCES alojamiento(id_alojamiento) ON DELETE CASCADE,
 	id_categoria INT NOT NULL REFERENCES categoria_poi(id_categoria) ON DELETE CASCADE,
@@ -66,31 +53,26 @@ CREATE TABLE IF NOT EXISTS distancia_poi (
 )^;
 
 
--- ---------------------------------------------------------------------
--- 3. Índices GIST (obligatorios para columnas espaciales)
--- ---------------------------------------------------------------------
 
--- Para contención (ST_Contains) y vecino más cercano (<->)
+-- Índices GIST 
+
+-- Para contención y vecino más cercano 
 CREATE INDEX IF NOT EXISTS idx_alojamiento_ubicacion ON alojamiento USING GIST (ubicacion)^;
 CREATE INDEX IF NOT EXISTS idx_punto_interes_ubicacion ON punto_interes USING GIST (ubicacion)^;
 CREATE INDEX IF NOT EXISTS idx_barrio_geom ON barrio USING GIST (geom)^;
 CREATE INDEX IF NOT EXISTS idx_zona_restringida_geom ON zona_restringida USING GIST (geom)^;
 
--- Para distancias en METROS (ST_DWithin / ST_Distance sobre geography)
+-- Para distancias en METROS
 CREATE INDEX IF NOT EXISTS idx_alojamiento_ubicacion_geog ON alojamiento USING GIST ((ubicacion::geography))^;
 CREATE INDEX IF NOT EXISTS idx_punto_interes_ubicacion_geog ON punto_interes USING GIST ((ubicacion::geography))^;
 
 
--- ---------------------------------------------------------------------
--- 4. Vista materializada "Presión Turística por Barrio"
---    Por cada polígono de barrio y cada mes: alojamientos activos,
---    noches reservadas y porcentaje de ocupación.
---    Se crea vacía; data_postgis.sql la llena con REFRESH.
--- ---------------------------------------------------------------------
+
+-- Vista materializada "Presión Turística por Barrio"
+
 CREATE MATERIALIZED VIEW IF NOT EXISTS mv_presion_turistica_barrio AS
 WITH noches AS (
-    -- Una fila por cada noche reservada (generate_series expande la reserva día a día).
-    -- Así una reserva del 28-dic al 2-ene suma noches a diciembre y a enero.
+    -- Una fila por cada noche reservada 
     SELECT r.id_alojamiento,
            date_trunc('month', dia)::date AS mes
     FROM reserva r,

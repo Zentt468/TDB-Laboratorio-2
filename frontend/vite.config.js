@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     watch: {
-      usePolling: true, // necesario en Docker sobre Windows para detectar cambios
+      usePolling: true, 
     },
   },
 })

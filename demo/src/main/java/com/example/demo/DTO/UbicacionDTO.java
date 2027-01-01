@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-// Ubicación GPS: latitud y longitud (WGS84)
+// Ubicación GPS: latitud y longitud
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

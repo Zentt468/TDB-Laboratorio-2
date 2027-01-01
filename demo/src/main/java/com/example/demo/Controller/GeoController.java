@@ -13,8 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-// Datos geográficos de apoyo y mapa de presión turística (Laboratorio 2, Grupo 4).
-// Las consultas GET de mapas son públicas; las que modifican datos son solo para ADMIN.
+// Datos geográficos de apoyo y mapa de presión turística 
 @RestController
 @RequestMapping("/api/geo")
 @RequiredArgsConstructor
@@ -59,9 +58,7 @@ public class GeoController {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(geojson);
     }
 
-    //Crear una zona restringida. El cuerpo es un GeoJSON Feature con geometría Polygon:
-    // {"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[lon,lat],...]]},
-    //  "properties":{"nombre":"...","comuna":"...","normativa":"..."}}
+    //Crear una zona restringida.
     @PostMapping("/zonas-restringidas")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> saveZonaRestringida(@RequestBody String featureGeoJson) {

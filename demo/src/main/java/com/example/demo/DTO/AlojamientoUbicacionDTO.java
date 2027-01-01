@@ -5,8 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-// Datos para publicar un alojamiento CON ubicación (lat/lon).
-// Tiene los mismos campos que AlojamientoEntity más la ubicación.
+// Datos para publicar un alojamiento con ubicación (lat/lon).
 @Data
 @Builder
 @NoArgsConstructor

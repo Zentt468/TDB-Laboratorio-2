@@ -1,4 +1,4 @@
---Datos
+--Datos : Laboratorio 1
 
 -- 1. LIMPIEZA DE TABLAS Y REINICIO DE ID SERIAL
 TRUNCATE TABLE calendario, auditoria, resena, pago, reserva, tarifa, alojamiento, usuario RESTART IDENTITY CASCADE^;

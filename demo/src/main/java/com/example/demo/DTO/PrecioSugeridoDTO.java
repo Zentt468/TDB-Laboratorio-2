@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 @Builder
 public class PrecioSugeridoDTO {
-    private Integer precio_sugerido;     // promedio de los similares (null si no hay)
+    private Integer precio_sugerido;     
     private Integer cantidad_similares;
     private Integer precio_minimo;
     private Integer precio_maximo;

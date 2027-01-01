@@ -1,15 +1,11 @@
--- =====================================================================
---  LABORATORIO 2 - Grupo 4: datos de prueba espaciales
---  Se ejecuta DESPUÉS de data.sql (Laboratorio 1) sin modificarlo.
---  Coordenadas aproximadas. ST_MakePoint(longitud, latitud).
--- =====================================================================
+-- Datos : Laboratorio 2
+
 
 -- 1. LIMPIEZA DE LAS TABLAS NUEVAS Y REINICIO DE ID SERIAL
---    (data.sql ya vació alojamiento, por eso distancia_poi también quedó vacía)
 TRUNCATE TABLE distancia_poi, punto_interes, categoria_poi, zona_restringida, barrio RESTART IDENTITY CASCADE^;
 
 
--- 2. TABLA: barrio (polígonos aproximados, formato WKT: POLYGON((lon lat, ...)) cerrado)
+-- 2. TABLA: barrio
 
 INSERT INTO barrio (nombre, comuna, geom) VALUES
 ('Renaca', 'Vina del Mar', ST_GeomFromText('POLYGON((-71.560 -32.985, -71.530 -32.985, -71.530 -32.955, -71.560 -32.955, -71.560 -32.985))', 4326)),
@@ -24,7 +20,7 @@ INSERT INTO barrio (nombre, comuna, geom) VALUES
 ('Pucon Centro', 'Pucon', ST_GeomFromText('POLYGON((-71.990 -39.295, -71.935 -39.295, -71.935 -39.265, -71.990 -39.265, -71.990 -39.295))', 4326))^;
 
 
--- 3. TABLA: zona_restringida (normativa municipal de arriendo de corto plazo)
+-- 3. TABLA: zona_restringida 
 
 INSERT INTO zona_restringida (nombre, comuna, normativa, geom) VALUES
 ('Zona Tipica Cerros Alegre y Concepcion', 'Valparaiso', 'Ordenanza de proteccion de barrios patrimoniales (ejemplo)',
@@ -41,7 +37,6 @@ INSERT INTO categoria_poi (nombre) VALUES ('METRO'), ('PLAYA'), ('MUSEO')^;
 
 
 -- 5. TABLA: punto_interes
---    (al insertar, el trigger trg_distancias_poi recalcula las distancias)
 
 INSERT INTO punto_interes (nombre, id_categoria, ubicacion) VALUES
 ('Estacion Miramar', 1, ST_SetSRID(ST_MakePoint(-71.5590, -33.0235), 4326)),
@@ -66,8 +61,7 @@ INSERT INTO punto_interes (nombre, id_categoria, ubicacion) VALUES
 ('Museo Chileno de Arte Precolombino', 3, ST_SetSRID(ST_MakePoint(-70.6522, -33.4389), 4326))^;
 
 
--- 6. UBICACIÓN DE LOS 5 ALOJAMIENTOS DEL LABORATORIO 1
---    (al actualizar, los triggers validan la zonificación y calculan las distancias)
+-- 6. UBICACIÓN DE 5 ALOJAMIENTOS
 
 UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-71.9540, -39.2820), 4326) WHERE id_alojamiento = 1^; -- Cabana en Pucon
 UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-70.6250, -33.4330), 4326) WHERE id_alojamiento = 2^; -- Dept Centrico Stgo (Providencia)
@@ -76,8 +70,7 @@ UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-71.5420, -32.9745), 
 UPDATE alojamiento SET ubicacion = ST_SetSRID(ST_MakePoint(-70.6510, -33.4390), 4326) WHERE id_alojamiento = 5^; -- Casa en Centro de Stgo
 
 
--- 7. NUEVOS ALOJAMIENTOS CON UBICACIÓN (V Región)
---    Varios departamentos para 4 personas cerca de Viña Centro sirven para probar el precio sugerido.
+-- 7. NUEVOS ALOJAMIENTOS CON UBICACIÓN 
 
 INSERT INTO alojamiento (id_usuario, titulo, tipo_alojamiento, ciudad, direccion, capacidad, estadia_min, precio_noche, politica_cancel, imagen_url, ubicacion) VALUES
 (1, 'Depto vista al mar en Acapulco', 'Departamento', 'Vina del Mar', 'Av. San Martin 1200', 4, 1, 65000.00, 'flexible', 'https://images.unsplash.com/photo-1621080870912-2303acd36026?q=80&w=687&auto=format&fit=crop', ST_SetSRID(ST_MakePoint(-71.5525, -33.0150), 4326)),
@@ -93,8 +86,6 @@ INSERT INTO alojamiento (id_usuario, titulo, tipo_alojamiento, ciudad, direccion
 
 
 -- 8. RESERVAS PARA LA VISTA DE PRESIÓN TURÍSTICA
---    El precio total se calcula como noches x precio por noche.
---    Usuarios huéspedes: 3 (Diego) y 4 (Carla).
 
 INSERT INTO reserva (id_usuario, id_alojamiento, n_huespedes, fecha_inicio, fecha_fin, estado_reserva, precio_total)
 SELECT v.id_usuario, v.id_alojamiento, v.n_huespedes, v.inicio, v.fin, v.estado, a.precio_noche * (v.fin - v.inicio)
@@ -114,7 +105,7 @@ FROM (VALUES
 ) AS v(id_usuario, id_alojamiento, n_huespedes, inicio, fin, estado)
 JOIN alojamiento a ON a.id_alojamiento = v.id_alojamiento^;
 
--- Pago de cada reserva nueva (las que todavía no tienen pago)
+-- Pago de cada reserva nueva 
 INSERT INTO pago (id_reserva, monto_pago, fecha_pago, tipo_pago)
 SELECT r.id_reserva, r.precio_total, NOW(), 'TARJETA_CREDITO'
 FROM reserva r

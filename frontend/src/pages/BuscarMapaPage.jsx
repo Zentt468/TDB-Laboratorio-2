@@ -1,6 +1,3 @@
-// src/pages/BuscarMapaPage.jsx
-// Búsqueda por punto en el mapa + radio + fechas (Laboratorio 2, Grupo 4).
-// Leaflet se carga desde un CDN en index.html, por eso se usa window.L
 import React, { useState, useEffect, useRef } from 'react';
 import { geoService } from '../services/geoService';
 

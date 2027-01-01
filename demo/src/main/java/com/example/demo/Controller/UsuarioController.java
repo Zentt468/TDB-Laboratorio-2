@@ -22,7 +22,6 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
 
     //0. Obtener el usuario logueado
-    //Este no lleva @PreAuthorize
     @GetMapping("/me")
     public ResponseEntity<UsuarioEntity> me(@AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(usuarioService.obtenerOCrear(jwt));

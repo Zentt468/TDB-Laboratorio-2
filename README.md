@@ -9,12 +9,7 @@ docker compose up --build
 
 - **Backend:** el `--build` es necesario la primera vez, porque se agregaron clases Java.
 - **Base de datos:** se usa la imagen `postgis/postgis:15-3.4-alpine`, con la misma versión 15 de PostgreSQL, así que el volumen de datos existente sigue sirviendo.
-- **Scripts SQL:** al arrancar, el backend ejecuta los scripts del Laboratorio 1 y después los nuevos:
-
-  | Etapa | Archivos (en orden) |
-  |-------|---------------------|
-  | Estructura | `schema.sql` → `procedures.sql` → **`schema_postgis.sql`** → **`procedures_postgis.sql`** |
-  | Datos | `data.sql` → **`data_postgis.sql`** |
+- **Scripts SQL:** al arrancar, el backend ejecuta los scripts del Laboratorio 1 y después los nuevos.
 - **Frontend:** http://localhost:5173, con la nueva opción **"Buscar en mapa"** en la barra superior. Leaflet, la librería de mapas, se carga desde un CDN, así que no hay dependencias npm nuevas.
 
 ## Usuarios de prueba

@@ -1,4 +1,3 @@
-// src/components/AlojamientoCard.jsx
 import React from 'react';
 
 export default function AlojamientoCard({ alojamiento, onReservarClick, onEditarClick, puedeEditar }) {

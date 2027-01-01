@@ -11,9 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
-// Consultas espaciales (PostGIS) del Laboratorio 2.
-// Las respuestas geográficas se arman como GeoJSON directamente en PostgreSQL
-// (json_build_object + ST_AsGeoJSON) y se devuelven como texto.
+
 @Repository
 public class GeoRepository {
 
@@ -26,7 +24,7 @@ public class GeoRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    // Propiedades de un alojamiento que se envían en el GeoJSON (mismos nombres que AlojamientoEntity)
+    // Propiedades de un alojamiento que se envían en el GeoJSON 
     private static final String PROPIEDADES_ALOJAMIENTO = """
             'id_alojamiento', a.id_alojamiento,
             'id_usuario', a.id_usuario,
@@ -45,7 +43,7 @@ public class GeoRepository {
             'barrio', (SELECT b.nombre FROM barrio b WHERE ST_Contains(b.geom, a.ubicacion) LIMIT 1)
             """;
 
-    //Obtener todos los alojamientos activos con ubicación, como GeoJSON (para el mapa)
+    //Obtener todos los alojamientos activos con ubicación, como GeoJSON 
     public String findAlojamientosGeoJson() {
         String sql = """
                 SELECT json_build_object(
@@ -65,12 +63,7 @@ public class GeoRepository {
                 .single();
     }
 
-    // TAREA POSTGIS DEL GRUPO 4: búsqueda por punto + radio + rango de fechas.
-    //  - ST_DWithin(geography, geography, metros) filtra los alojamientos dentro del radio
-    //    (usa el índice GIST sobre ubicacion::geography).
-    //  - Se descartan los que tienen reservas que se cruzan con las fechas (operador && de daterange,
-    //    igual que la búsqueda por ciudad del Laboratorio 1).
-    //  - Se ordena por distancia (ST_Distance en metros). Devuelve un GeoJSON FeatureCollection.
+    //Obtiene los alojamientos activos dentro de un radio
     public String findCercanosDisponibles(Double lat, Double lon, Integer radio,
                                           java.time.LocalDate fechaInicio, java.time.LocalDate fechaFin,
                                           Integer huespedes, String tipo) {
@@ -119,7 +112,7 @@ public class GeoRepository {
                 .single();
     }
 
-    //Obtener las distancias a los puntos de interés de un alojamiento (las guarda el procedimiento)
+    //Obtener las distancias a los puntos de interés de un alojamiento 
     public List<DistanciaPoiDTO> findDistanciasByAlojamiento(Integer idAlojamiento) {
         String sql = """
                 SELECT c.nombre AS categoria, p.nombre AS punto_interes, d.distancia_m
@@ -148,7 +141,7 @@ public class GeoRepository {
                 .update();
     }
 
-    //Precio sugerido: llama a la función fn_precio_sugerido (promedio de similares a 1 km)
+    //Precio sugerido: llama a la función fn_precio_sugerido 
     public Optional<PrecioSugeridoDTO> findPrecioSugerido(String tipo, Integer capacidad, Double lat, Double lon, Integer excluirId) {
         String sql = """
                 SELECT * FROM fn_precio_sugerido(
@@ -168,7 +161,7 @@ public class GeoRepository {
                 .optional();
     }
 
-    //Guardar un alojamiento con ubicación. Al insertar se ejecutan los triggers:
+    //Guardar un alojamiento con ubicación.
     //  trg_zonificacion_municipal (puede rechazarlo) y trg_distancias_alojamiento.
     public Integer saveConUbicacion(AlojamientoUbicacionDTO alojamiento) {
         String sql = """
@@ -194,7 +187,7 @@ public class GeoRepository {
                 .single();
     }
 
-    //Cambiar la ubicación de un alojamiento (los triggers vuelven a validar y recalcular)
+    //Cambiar la ubicación de un alojamiento 
     public void updateUbicacion(Integer idAlojamiento, Double lat, Double lon) {
         String sql = """
                 UPDATE alojamiento
@@ -208,7 +201,7 @@ public class GeoRepository {
                 .update();
     }
 
-    //Obtener los puntos de interés como GeoJSON (opcionalmente de una categoría)
+    //Obtener los puntos de interés como GeoJSON 
     public String findPuntosInteresGeoJson(String categoria) {
         String sql = """
                 SELECT json_build_object(
@@ -229,7 +222,7 @@ public class GeoRepository {
                 .single();
     }
 
-    //Crear un punto de interés (el trigger trg_distancias_poi recalcula todas las distancias)
+    //Crear un punto de interés 
     public Integer savePuntoInteres(String nombre, String categoria, Double lat, Double lon) {
         String sql = """
                 INSERT INTO punto_interes (nombre, id_categoria, ubicacion)
@@ -286,9 +279,7 @@ public class GeoRepository {
                 .single();
     }
 
-    //Crear una zona restringida a partir de un GeoJSON Feature (PostGIS procesa el GeoJSON):
-    // {"type":"Feature","geometry":{"type":"Polygon","coordinates":[...]},
-    //  "properties":{"nombre":"...","comuna":"...","normativa":"..."}}
+    //Crear una zona restringida a partir de un GeoJSON
     public Integer saveZonaRestringida(String featureGeoJson) {
         String sql = """
                 INSERT INTO zona_restringida (nombre, comuna, normativa, geom)

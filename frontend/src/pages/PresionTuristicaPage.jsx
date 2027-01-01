@@ -1,5 +1,3 @@
-// src/pages/PresionTuristicaPage.jsx
-// Mapa de "Presión Turística por Barrio" (vista materializada mv_presion_turistica_barrio)
 import React, { useState, useEffect, useRef } from 'react';
 import { geoService } from '../services/geoService';
 

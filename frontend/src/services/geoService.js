@@ -1,6 +1,5 @@
 import axiosClient from '../api/axiosClient';
 
-// Servicios espaciales del Laboratorio 2 (PostGIS). Las respuestas de mapas vienen en GeoJSON.
 export const geoService = {
   // alojamientos con ubicación (GeoJSON)
   getAlojamientosGeoJson: async () => {

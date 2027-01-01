@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-// Lógica de las funcionalidades espaciales del Laboratorio 2 (Grupo 4)
 @Service
 @RequiredArgsConstructor
 public class GeoService {
@@ -60,7 +59,7 @@ public class GeoService {
         return resultado;
     }
 
-    //Guardar un alojamiento con ubicación (puede ser rechazado por el trigger de zonificación)
+    //Guardar un alojamiento con ubicación 
     public Integer saveConUbicacion(AlojamientoUbicacionDTO alojamiento) {
         return geoRepository.saveConUbicacion(alojamiento);
     }
@@ -117,7 +116,7 @@ public class GeoService {
         geoRepository.refrescarPresionTuristica();
     }
 
-    //Obtiene el mensaje que escribió el trigger (RAISE EXCEPTION), sin "ERROR:" ni las líneas de contexto
+    //Obtiene el mensaje que escribió el trigger
     public String mensajeError(DataAccessException e) {
         String mensaje = e.getMostSpecificCause().getMessage();
         if (mensaje == null) {

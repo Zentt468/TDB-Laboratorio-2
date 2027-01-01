@@ -22,8 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-// Endpoints espaciales de alojamientos (Laboratorio 2, Grupo 4).
-// Comparte la ruta /api/alojamientos con AlojamientoController, sin modificarlo.
 @RestController
 @RequestMapping("/api/alojamientos")
 @RequiredArgsConstructor
@@ -33,15 +31,15 @@ public class AlojamientoGeoController {
     private final AlojamientoService alojamientoService;
     private final UsuarioService usuarioService;
 
-    //Obtener todos los alojamientos con ubicación en formato GeoJSON (público)
+    //Obtener todos los alojamientos con ubicación en formato GeoJSON 
     @GetMapping("/geojson")
     public ResponseEntity<?> getAlojamientosGeoJson() {
         String geojson = geoService.getAlojamientosGeoJson();
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(geojson);
     }
 
-    // TAREA POSTGIS: buscar alojamientos disponibles cerca de un punto del mapa,
-    // dentro de un radio (metros) y en un rango de fechas, ordenados por distancia (público)
+    //Buscar alojamientos disponibles cerca de un punto del mapa,
+    // dentro de un radio (metros) y en un rango de fechas, ordenados por distancia 
     @GetMapping("/cercanos")
     public ResponseEntity<?> buscarCercanos(@RequestParam Double lat,
                                             @RequestParam Double lon,
@@ -76,7 +74,7 @@ public class AlojamientoGeoController {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(geojson);
     }
 
-    //Obtener las distancias a los puntos de interés de un alojamiento (público, para la ficha)
+    //Obtener las distancias a los puntos de interés de un alojamiento 
     @GetMapping("/{id}/distancias")
     public ResponseEntity<?> getDistancias(@PathVariable Integer id) {
         //Se verifica si el alojamiento existe
@@ -102,7 +100,7 @@ public class AlojamientoGeoController {
         return ResponseEntity.ok(geoService.recalcularDistancias(id));
     }
 
-    //Precio sugerido por noche según alojamientos similares (mismo tipo y capacidad) a 1 km o menos
+    //Precio sugerido por noche según alojamientos similares a 1 km o menos
     @GetMapping("/precio-sugerido")
     @PreAuthorize("hasRole('ROLE_ANFITRION') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> getPrecioSugerido(@RequestParam String tipo,
@@ -121,7 +119,7 @@ public class AlojamientoGeoController {
         }
     }
 
-    //Guardar (publicar) un alojamiento con ubicación. El trigger de zonificación puede rechazarlo
+    //Guardar un alojamiento con ubicación. El trigger de zonificación puede rechazarlo
     @PostMapping("/con-ubicacion")
     @PreAuthorize("hasRole('ROLE_ANFITRION') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> saveConUbicacion(@RequestBody AlojamientoUbicacionDTO alojamiento,
@@ -144,7 +142,7 @@ public class AlojamientoGeoController {
         }
     }
 
-    //Cambiar la ubicación de un alojamiento (dueño o admin). El trigger de zonificación puede rechazarlo
+    //Cambiar la ubicación de un alojamiento . El trigger de zonificación puede rechazarlo
     @PutMapping("/{id}/ubicacion")
     @PreAuthorize("hasRole('ROLE_ANFITRION') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> updateUbicacion(@PathVariable Integer id,

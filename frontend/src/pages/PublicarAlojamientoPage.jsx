@@ -1,4 +1,3 @@
-// src/pages/PublicarAlojamientoPage.jsx
 import React, { useState } from 'react';
 import MapaSelector from '../components/MapaSelector';
 import { geoService } from '../services/geoService';
@@ -29,12 +28,10 @@ export default function PublicarAlojamientoPage({ onPublicarExitoso, onCancelar 
     }));
   };
 
-  // Laboratorio 2: guarda la ubicación elegida en el mapa
   const handleSeleccionarUbicacion = (lat, lon) => {
     setFormData((prev) => ({ ...prev, lat: lat, lon: lon }));
   };
 
-  // Laboratorio 2: precio sugerido según alojamientos similares a 1 km
   const handleSugerirPrecio = async () => {
     if (formData.lat === '' || formData.lon === '') {
       setSugerencia('Primero elige la ubicación en el mapa.');
@@ -92,7 +89,6 @@ export default function PublicarAlojamientoPage({ onPublicarExitoso, onCancelar 
       precio_noche: Number(formData.precio_noche),
       politica_cancel: formData.politica_cancel,
       imagenUrl: formData.imagenUrl.trim() || 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=600&q=80',
-      // Laboratorio 2: ubicación (null si no se eligió)
       lat: formData.lat === '' ? null : Number(formData.lat),
       lon: formData.lon === '' ? null : Number(formData.lon),
     };
